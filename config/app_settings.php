@@ -1,14 +1,11 @@
 <?php
-
 return [
-
     // All the sections for the settings page
     'sections' => [
         'app' => [
             'title' => 'General Settings',
             'descriptions' => '', // (optional)
             'icon' => 'fa fa-cog', // (optional)
-
             'inputs' => [
                 [
                     'name' => 'app_name', // unique key for setting
@@ -32,6 +29,39 @@ return [
                     'rules' => 'required|max:10', // validation rules for this input
                     'value' => '$', // any default value
                     'hint' => 'Use your currency symbol like $',
+                ],
+                [
+                    'name' => 'pharmacy_branch',
+                    'type' => 'text',
+                    'label' => 'Pharmacy Branch',
+                    'placeholder' => 'e.g. Main Branch - Quezon City',
+                    'class' => 'form-control',
+                    'style' => '',
+                    'rules' => 'nullable|max:100',
+                    'value' => '',
+                    'hint' => 'Shown on printed and exported reports',
+                ],
+                [
+                    'name' => 'pharmacy_address',
+                    'type' => 'textarea',
+                    'label' => 'Pharmacy Address',
+                    'placeholder' => 'Full address',
+                    'class' => 'form-control',
+                    'style' => '',
+                    'rules' => 'nullable|max:300',
+                    'value' => '',
+                    'hint' => 'Shown on printed and exported reports',
+                ],
+                [
+                    'name' => 'pharmacy_contact',
+                    'type' => 'text',
+                    'label' => 'Pharmacy Contact Number',
+                    'placeholder' => 'e.g. 0917-000-0000',
+                    'class' => 'form-control',
+                    'style' => '',
+                    'rules' => 'nullable|max:50',
+                    'value' => '',
+                    'hint' => 'Shown on printed and exported reports',
                 ],
                 [
                     'name' => 'logo',
@@ -60,23 +90,18 @@ return [
         ],
         
     ],
-
     // Setting page url, will be used for get and post request
     'url' => 'settings',
-
     // Any middleware you want to run on above route
     'middleware' => ['auth'],
-
     // View settings
     // 'setting_page_view' => 'app_settings::settings_page',
     'setting_page_view' => 'admin.settings',
     'flash_partial' => 'app_settings::_flash',
-
     // Setting section class setting
     'section_class' => 'card mb-3',
     'section_heading_class' => 'card-header',
     'section_body_class' => 'card-body',
-
     // Input wrapper and group class setting
     'input_wrapper_class' => 'form-group',
     'input_class' => 'form-control',
@@ -84,17 +109,13 @@ return [
     'input_invalid_class' => 'is-invalid',
     'input_hint_class' => 'form-text text-muted',
     'input_error_feedback_class' => 'text-danger',
-
     // Submit button
     'submit_btn_text' => 'Save Settings',
     'submit_success_message' => 'Settings has been saved.',
-
     // Remove any setting which declaration removed later from sections
     'remove_abandoned_settings' => false,
-
     // Controller to show and handle save setting
     'controller' => '\App\Http\Controllers\Admin\SettingController',
-
     // settings group
     'setting_group' => function() {
         // return 'user_'.auth()->id();

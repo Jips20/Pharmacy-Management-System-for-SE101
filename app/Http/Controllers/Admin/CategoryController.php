@@ -56,16 +56,14 @@ class CategoryController extends Controller
     public function store(Request $request)
     {
         $this->validate($request,[
-            'name'=>'required|max:100',
+            'name'=>'required|max:50|regex:/^[a-zA-Z0-9\s]+$/',
         ]);
         Category::create($request->all());
         $notification=array("Category has been added");
         return back()->with($notification);
     }
 
-    
 
-    
     /**
      * Update the specified resource in storage.
      *
@@ -75,7 +73,9 @@ class CategoryController extends Controller
      */
     public function update(Request $request)
     {
-        $this->validate($request,['name'=>'required|max:100']);
+        $this->validate($request,[
+            'name'=>'required|max:50|regex:/^[a-zA-Z0-9\s]+$/',
+        ]);
         $category = Category::find($request->id);
         $category->update([
             'name'=>$request->name,

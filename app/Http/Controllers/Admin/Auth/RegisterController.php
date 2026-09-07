@@ -16,18 +16,29 @@ class RegisterController extends Controller
 
     public function store(Request $request){
         $this->validate($request ,[
-            'name'=>'required|max:100',
-            'email'=>'required|email',
-            'password'=>'required|max:200|confirmed',
+            'name' => ['required', 'max:50', 'regex:/^[A-Za-z. ]+$/'],
+            'email' => ['required', 'email', 'max:50', 'regex:/^[A-Za-z0-9.]+@gmail\.com$/', 'unique:users,email'],
+            'password' => [
+                'required',
+                'confirmed',
+                'min:8',
+                'max:15',
+                'regex:/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/',
+            ],
+        ], [
+            'name.regex' => 'Full name may only contain letters, spaces, and periods.',
+            'email.regex' => 'Only Gmail addresses (e.g. name@gmail.com) are accepted.',
+            'password.regex' => 'Password must be at least 8 characters and include both letters and numbers.',
         ]);
-        
+
         $user = User::create([
-            'name'=>$request->name,
-            'email'=>$request->email,
-            'password'=>Hash::make($request->password),
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'status' => 'pending',
         ]);
         $user->assignRole('sales-person');
-        auth()->attempt($request->only('email','password'));
-        return redirect()->route('dashboard');
+
+        return view('admin.auth.register-pending', ['name' => $user->name]);
     }
 }

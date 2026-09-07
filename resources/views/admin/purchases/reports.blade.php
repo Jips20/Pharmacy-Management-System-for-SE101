@@ -111,10 +111,15 @@
     <!-- /Generate Modal -->
 @endsection
 
+@include('admin.includes.report-export')
 
 @push('page-js')
 <script>
     $(document).ready(function(){
+        const reportPeriod = @json(isset($from_date) && isset($to_date)
+            ? 'Period: '.\Carbon\Carbon::parse($from_date)->format('d M, Y').' - '.\Carbon\Carbon::parse($to_date)->format('d M, Y')
+            : null);
+
         $('#purchase-table').DataTable({
             dom: 'Bfrtip',		
             buttons: [
@@ -124,26 +129,36 @@
                 buttons: [
                     {
                         extend: 'pdf',
+                        title: '',
                         exportOptions: {
                             columns: "thead th:not(.action-btn)"
+                        },
+                        customize: function (doc) {
+                            customizePdfReport(doc, 'Purchases Report', reportPeriod);
                         }
                     },
                     {
                         extend: 'excel',
+                        title: 'Purchases Report',
                         exportOptions: {
                             columns: "thead th:not(.action-btn)"
                         }
                     },
                     {
                         extend: 'csv',
+                        title: 'Purchases Report',
                         exportOptions: {
                             columns: "thead th:not(.action-btn)"
                         }
                     },
                     {
                         extend: 'print',
+                        title: '',
                         exportOptions: {
                             columns: "thead th:not(.action-btn)"
+                        },
+                        customize: function (win) {
+                            customizePrintReport(win, 'Purchases Report', reportPeriod);
                         }
                     }
                 ]

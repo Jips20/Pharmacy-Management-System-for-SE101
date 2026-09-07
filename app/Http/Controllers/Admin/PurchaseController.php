@@ -92,14 +92,15 @@ class PurchaseController extends Controller
     public function store(Request $request)
     {
         $this->validate($request,[
-            'product'=>'required|max:200',
+            'product'=>'required|max:80|regex:/^[a-zA-Z0-9.\s]+$/',
             'category'=>'required',
-            'cost_price'=>'required|min:1',
-            'quantity'=>'required|min:1',
+            'cost_price'=>'required|max:5|regex:/^[0-9.]+$/',
+            'quantity'=>'required|max:4|regex:/^[0-9]+$/',
             'expiry_date'=>'required',
             'supplier'=>'required',
             'image'=>'file|image|mimes:jpg,jpeg,png,gif',
         ]);
+        // ...rest unchanged
         $imageName = null;
         if($request->hasFile('image')){
             $imageName = time().'.'.$request->image->extension();
@@ -146,14 +147,15 @@ class PurchaseController extends Controller
     public function update(Request $request, Purchase $purchase)
     {
         $this->validate($request,[
-            'product'=>'required|max:200',
+            'product'=>'required|max:80|regex:/^[a-zA-Z0-9.\s]+$/',
             'category'=>'required',
-            'cost_price'=>'required|min:1',
-            'quantity'=>'required|min:1',
+            'cost_price'=>'required|max:5|regex:/^[0-9.]+$/',
+            'quantity'=>'required|max:4|regex:/^[0-9]+$/',
             'expiry_date'=>'required',
             'supplier'=>'required',
             'image'=>'file|image|mimes:jpg,jpeg,png,gif',
         ]);
+        // ...rest unchanged
         $imageName = $purchase->image;
         if($request->hasFile('image')){
             $imageName = time().'.'.$request->image->extension();
@@ -186,7 +188,10 @@ class PurchaseController extends Controller
         $purchases = Purchase::whereBetween(DB::raw('DATE(created_at)'), array($request->from_date, $request->to_date))->get();
         return view('admin.purchases.reports',compact(
             'purchases','title'
-        ));
+        ))->with([
+            'from_date' => $request->from_date,
+            'to_date' => $request->to_date,
+        ]);
     }
 
     /**

@@ -66,9 +66,16 @@
                 {data: 'discount', name: 'discount'},
 				{data: 'expiry_date', name: 'expiry_date'},
                 {data: 'action', name: 'action', orderable: false, searchable: false},
-            ]
+            ],
+            initComplete: function() {
+                $('#expired-product_filter input[type="search"]').attr('maxlength', 50);
+            }
         });
-        
+
+        // Search bar: letters, numbers, space, max 50
+        $(document).on('input', '#expired-product_filter input[type="search"]', function() {
+            this.value = this.value.replace(/[^a-zA-Z0-9\s]/g, '').slice(0, 50);
+        });
     });
 </script> 
 @endpush

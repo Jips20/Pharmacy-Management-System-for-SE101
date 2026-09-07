@@ -229,7 +229,10 @@ class SaleController extends Controller
         $sales = Sale::whereBetween(DB::raw('DATE(created_at)'), array($request->from_date, $request->to_date))->get();
         return view('admin.sales.reports',compact(
             'sales','title'
-        ));
+        ))->with([
+            'from_date' => $request->from_date,
+            'to_date' => $request->to_date,
+        ]);
     }
 
 

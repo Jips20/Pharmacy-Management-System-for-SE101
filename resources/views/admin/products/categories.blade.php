@@ -1,11 +1,8 @@
 @extends('admin.layouts.app')
-
 <x-assets.datatables />
-
 @push('page-css')
     
 @endpush
-
 @push('page-header')
 <div class="col-sm-7 col-auto">
 	<h3 class="page-title">Categories</h3>
@@ -18,7 +15,6 @@
 	<a href="#add_categories" data-toggle="modal" class="btn btn-success float-right mt-2">Add Category</a>
 </div>
 @endpush
-
 @section('content')
 <div class="row">
 	<div class="col-sm-12">
@@ -42,12 +38,11 @@
 		</div>
 	</div>			
 </div>
-
 <!-- Add Modal -->
 <div class="modal fade" id="add_categories" aria-hidden="true" role="dialog">
 	<div class="modal-dialog modal-dialog-centered" role="document">
 		<div class="modal-content">
-			<div class="modal-header">
+		<div class="modal-header">
 				<h5 class="modal-title">Add Category</h5>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
@@ -60,7 +55,7 @@
 						<div class="col-12">
 							<div class="form-group">
 								<label>Category</label>
-								<input type="text" name="name" class="form-control">
+								<input type="text" name="name" id="add_category_name" class="form-control" maxlength="50">
 							</div>
 						</div>
 					</div>
@@ -91,7 +86,7 @@
 							<input type="hidden" name="id" id="edit_id">
 							<div class="form-group">
 								<label>Category</label>
-								<input type="text" class="form-control edit_name" name="name">
+								<input type="text" class="form-control edit_name" name="name" maxlength="50">
 							</div>
 						</div>
 						
@@ -104,7 +99,6 @@
 </div>
 <!-- /Edit Details Modal --> 
 @endsection
-
 @push('page-js')
 <script>
     $(document).ready(function() {
@@ -116,8 +110,22 @@
                 {data: 'name', name: 'name'},
                 {data: 'created_at',name: 'created_at'},
                 {data: 'action', name: 'action', orderable: false, searchable: false},
-            ]
+            ],
+            initComplete: function() {
+                $('#category-table_filter input[type="search"]').attr('maxlength', 50);
+            }
         });
+
+        // Search bar: letters, numbers, max 50
+        $(document).on('input', '#category-table_filter input[type="search"]', function() {
+            this.value = this.value.replace(/[^a-zA-Z0-9\s]/g, '').slice(0, 50);
+        });
+
+        // Add Category name: letters, numbers, space, max 50
+		$(document).on('input', '#add_category_name, .edit_name', function() {
+			this.value = this.value.replace(/[^a-zA-Z0-9\s]/g, '').slice(0, 50);
+		});
+
         $('#category-table').on('click','.editbtn',function (){
             $('#edit_category').modal('show');
             var id = $(this).data('id');

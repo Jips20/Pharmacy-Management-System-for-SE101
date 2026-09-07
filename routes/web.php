@@ -40,6 +40,8 @@ Route::middleware(['auth'])->prefix('admin')->group(function(){
     Route::post('logout',[LogoutController::class,'index'])->name('logout');
 
     Route::resource('users',UserController::class);
+    Route::post('users/{user}/approve',[UserController::class,'approve'])->name('users.approve');
+    Route::post('users/{user}/reject',[UserController::class,'reject'])->name('users.reject');
     Route::resource('permissions',PermissionController::class)->only(['index','store','destroy']);
     Route::put('permission',[PermissionController::class,'update'])->name('permissions.update');
     Route::resource('roles',RoleController::class);

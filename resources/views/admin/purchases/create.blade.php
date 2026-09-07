@@ -1,10 +1,8 @@
 @extends('admin.layouts.app')
-
 @push('page-css')
 	<!-- Datetimepicker CSS -->
 	<link rel="stylesheet" href="{{asset('assets/css/bootstrap-datetimepicker.min.css')}}">
 @endpush
-
 @push('page-header')
 <div class="col-sm-12">
 	<h3 class="page-title">Add Purchase</h3>
@@ -14,8 +12,6 @@
 	</ul>
 </div>
 @endpush
-
-
 @section('content')
 <div class="row">
 	<div class="col-sm-12">
@@ -30,7 +26,7 @@
 							<div class="col-lg-4">
 								<div class="form-group">
 									<label>Medicine Name<span class="text-danger">*</span></label>
-									<input class="form-control" type="text" name="product" >
+									<input class="form-control" type="text" name="product" id="product_name" maxlength="80">
 								</div>
 							</div>
 							<div class="col-lg-4">
@@ -61,18 +57,17 @@
 							<div class="col-lg-6">
 								<div class="form-group">
 									<label>Cost Price<span class="text-danger">*</span></label>
-									<input class="form-control" type="text" name="cost_price">
+									<input class="form-control" type="text" name="cost_price" id="cost_price" maxlength="5">
 								</div>
 							</div>
 							<div class="col-lg-6">
 								<div class="form-group">
 									<label>Quantity<span class="text-danger">*</span></label>
-									<input class="form-control" type="text" name="quantity">
+									<input class="form-control" type="text" name="quantity" id="quantity" maxlength="4">
 								</div>
 							</div>
 						</div>
 					</div>
-
 					<div class="service-fields mb-3">
 						<div class="row">
 							<div class="col-lg-6">
@@ -102,10 +97,24 @@
 	</div>			
 </div>
 @endsection
-
 @push('page-js')
 	<!-- Datetimepicker JS -->
 	<script src="{{asset('assets/js/moment.min.js')}}"></script>
 	<script src="{{asset('assets/js/bootstrap-datetimepicker.min.js')}}"></script>	
-@endpush
+	<script>
+		// Medicine Name: letters, numbers, period, max 80
+		document.getElementById('product_name').addEventListener('input', function() {
+			this.value = this.value.replace(/[^a-zA-Z0-9.\s]/g, '').slice(0, 80);
+		});
 
+		// Cost Price: numbers, period, no space, max 3
+		document.getElementById('cost_price').addEventListener('input', function() {
+			this.value = this.value.replace(/[^0-9.]/g, '').slice(0, 3);
+		});
+
+		// Quantity: numbers only, max 4
+		document.getElementById('quantity').addEventListener('input', function() {
+			this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4);
+		});
+	</script>
+@endpush

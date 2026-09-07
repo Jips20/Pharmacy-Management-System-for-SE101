@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Yajra\DataTables\DataTables;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\SalesPersonStatusMail;
 use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
@@ -38,6 +40,14 @@ class UserController extends Controller
                         return '<span>'.$role.'</span>';
                     }
                 })
+                ->addColumn('status', function ($row) {
+                    if ($row->status === 'approved') {
+                        return '<span class="badge bg-success">Approved</span>';
+                    } elseif ($row->status === 'rejected') {
+                        return '<span class="badge bg-danger">Rejected</span>';
+                    }
+                    return '<span class="badge bg-warning">Pending</span>';
+                })
                 ->addColumn('action', function ($row) {
                     $editbtn = '<a href="'.route("users.edit", $row->id).'" class="editbtn"><button class="btn btn-info"><i class="fas fa-edit"></i></button></a>';
                     $deletebtn = '<a data-id="'.$row->id.'" data-route="'.route('users.destroy', $row->id).'" href="javascript:void(0)" id="deletebtn"><button class="btn btn-danger"><i class="fas fa-trash"></i></button></a>';
@@ -47,10 +57,17 @@ class UserController extends Controller
                     if (!auth()->user()->hasPermissionTo('destroy-user')) {
                         $deletebtn = '';
                     }
-                    $btn = $editbtn.' '.$deletebtn;
+
+                    $approveRejectBtns = '';
+                    if ($row->hasRole('sales-person') && $row->status === 'pending') {
+                        $approveRejectBtns = '<a data-route="'.route('users.approve', $row->id).'" href="javascript:void(0)" class="approvebtn"><button class="btn btn-success"><i class="fas fa-check"></i></button></a> '
+                            .'<a data-route="'.route('users.reject', $row->id).'" href="javascript:void(0)" class="rejectbtn"><button class="btn btn-warning"><i class="fas fa-times"></i></button></a>';
+                    }
+
+                    $btn = $editbtn.' '.$deletebtn.' '.$approveRejectBtns;
                     return $btn;
                 })
-                ->rawColumns(['avatar','role','action'])
+                ->rawColumns(['avatar','role','status','action'])
                 ->make(true);
         }
         return view('admin.users.index', compact(
@@ -96,13 +113,14 @@ class UserController extends Controller
             'email' => $request->email,
             'avatar' => $imageName,
             'password' => Hash::make($request->password),
+            'status' => 'approved',
         ]);
         $user->assignRole($request->role);
         $notifiation = notify('user created successfully');
         return redirect()->route('users.index')->with($notifiation);
     }
 
-   
+
     /**
      * Show the form for editing the specified resource.
      *
@@ -210,6 +228,34 @@ class UserController extends Controller
             $notification = notify("Incorrect Old Password!!!",'danger');
             return back()->with($notification);
         }
+    }
+
+    /**
+     * Approve a pending sales person and email them.
+     *
+     * @param  \App\Models\User $user
+     * @return \Illuminate\Http\Response
+     */
+    public function approve(User $user)
+    {
+        $user->update(['status' => 'approved']);
+        Mail::to($user->email)->send(new SalesPersonStatusMail($user, 'approved'));
+        $notification = notify('Sales person approved successfully');
+        return back()->with($notification);
+    }
+
+    /**
+     * Reject a pending sales person and email them.
+     *
+     * @param  \App\Models\User $user
+     * @return \Illuminate\Http\Response
+     */
+    public function reject(User $user)
+    {
+        $user->update(['status' => 'rejected']);
+        Mail::to($user->email)->send(new SalesPersonStatusMail($user, 'rejected'));
+        $notification = notify('Sales person rejected');
+        return back()->with($notification);
     }
 
     /**

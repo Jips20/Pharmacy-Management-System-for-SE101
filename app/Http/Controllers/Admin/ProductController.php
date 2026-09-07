@@ -36,13 +36,22 @@ class ProductController extends Controller
                         return $product->purchase->product. ' ' . $image;
                     }                 
                 })
-                
+                ->filterColumn('product', function($query, $keyword) {
+                    $query->whereHas('purchase', function($q) use ($keyword) {
+                        $q->where('product', 'like', "%{$keyword}%");
+                    });
+                })
                 ->addColumn('category',function($product){
                     $category = null;
                     if(!empty($product->purchase->category)){
                         $category = $product->purchase->category->name;
                     }
                     return $category;
+                })
+                ->filterColumn('category', function($query, $keyword) {
+                    $query->whereHas('purchase.category', function($q) use ($keyword) {
+                        $q->where('name', 'like', "%{$keyword}%");
+                    });
                 })
                 ->addColumn('price',function($product){                   
                     return settings('app_currency','$').' '. $product->price;
@@ -103,14 +112,17 @@ class ProductController extends Controller
     {
         $this->validate($request,[
             'product'=>'required|max:200',
-            'price'=>'required|min:1',
-            'discount'=>'nullable',
-            'description'=>'nullable|max:255',
+            'price'=>'required|max:5|regex:/^[0-9.]+$/',
+            'discount'=>'nullable|max:2|regex:/^[0-9.]+$/',
+            'description'=>'nullable|max:300|regex:/^[a-zA-Z0-9\s]+$/',
         ]);
+
         $price = $request->price;
-        if($request->discount >0){
-           $price = $request->discount * $request->price;
+        if ($request->discount > 0) {
+            // Margin (%) adds profit on top of the entered price, e.g. 20% margin on ₱80 = ₱96
+            $price = $request->price + ($request->price * ($request->discount / 100));
         }
+
         Product::create([
             'purchase_id'=>$request->product,
             'price'=>$price,
@@ -148,16 +160,17 @@ class ProductController extends Controller
     {
         $this->validate($request,[
             'product'=>'required|max:200',
-            'price'=>'required',
-            'discount'=>'nullable',
-            'description'=>'nullable|max:255',
+            'price'=>'required|max:5|regex:/^[0-9.]+$/',
+            'discount'=>'nullable|max:2|regex:/^[0-9.]+$/',
+            'description'=>'nullable|max:300|regex:/^[a-zA-Z0-9\s]+$/',
         ]);
-        
+
         $price = $request->price;
-        if($request->discount >0){
-           $price = $request->discount * $request->price;
+        if ($request->discount > 0) {
+            $price = $request->price + ($request->price * ($request->discount / 100));
         }
-       $product->update([
+
+        $product->update([
             'purchase_id'=>$request->product,
             'price'=>$price,
             'discount'=>$request->discount,

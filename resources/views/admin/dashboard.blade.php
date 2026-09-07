@@ -161,9 +161,16 @@
                 {data: 'quantity', name: 'quantity'},
                 {data: 'total_price', name: 'total_price'},
 				{data: 'date', name: 'date'},
-            ]
+            ],
+            initComplete: function() {
+                $('#sales-table_filter input[type="search"]').attr('maxlength', 50);
+            }
         });
-        
+
+        // Search bar: letters, numbers, max 50
+        $(document).on('input', '#sales-table_filter input[type="search"]', function() {
+            this.value = this.value.replace(/[^a-zA-Z0-9\s]/g, '').slice(0, 50);
+        });
     });
 </script> 
 <script src="{{asset('assets/plugins/chart.js/Chart.bundle.min.js')}}"></script>

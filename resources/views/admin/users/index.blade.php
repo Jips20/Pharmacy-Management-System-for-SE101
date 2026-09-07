@@ -32,6 +32,7 @@
 								<th>Name</th>
 								<th>Email</th>
 								<th>Role</th>
+								<th>Status</th>
 								<th>Avatar</th>
 								<th>Created date</th>
 								<th class="text-center action-btn">Actions</th>
@@ -59,12 +60,33 @@ $(document).ready(function() {
             {data: 'name', name: 'name'},
             {data: 'email', name: 'email'},
             {data: 'role', name: 'role'},
+            {data: 'status', name: 'status'},
 			{data: 'avatar', name: 'avatar', orderable: false, searchable: false},
             {data: 'created_at',name: 'created_at'},
             {data: 'action', name: 'action', orderable: false, searchable: false},
         ]
     });
-    
+
+    $(document).on('click', '.approvebtn, .rejectbtn', function () {
+        var route = $(this).data('route');
+        var actionText = $(this).hasClass('approvebtn') ? 'approve' : 'reject';
+
+        if (!confirm('Are you sure you want to ' + actionText + ' this sales person?')) {
+            return;
+        }
+
+        $.ajax({
+            url: route,
+            type: 'POST',
+            data: { _token: '{{ csrf_token() }}' },
+            success: function () {
+                table.ajax.reload();
+            },
+            error: function () {
+                alert('Something went wrong. Please try again.');
+            }
+        });
+    });
 });
 </script>
 @endpush
